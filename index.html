@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#100b1b">
+<meta name="description" content="用一隻小強嚇翻南華夜市！用桌機鍵鼠穿梭人群，躲開拖鞋，挑戰最高連擊。">
+<link rel="icon" href="data:,">
+<title>蟑螂逃脫 ｜ 南華夜市</title>
+<link rel="stylesheet" href="./style.css?v=d0c4abe6eb9d">
+<link rel="license" href="./CREDITS.txt">
+</head>
+<body>
+<canvas id="view" aria-label="南華夜市 3D 遊戲"></canvas>
+<div id="loader"><div class="loadText">南華夜市<span>・</span>準備開攤<div class="loadBar"></div></div></div>
+<div id="curtain" hidden></div>
+<svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0" aria-hidden="true">
+<defs>
+ <symbol id="bug" viewBox="0 0 100 100">
+  <g fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+   <path d="M43 21Q29 9 11 5M57 21Q71 9 89 5M36 37L21 29L18 19M64 37L79 29L82 19M32 47L18 45L8 59M68 47L82 45L92 59M30 60L19 66L12 91M70 60L81 66L88 91"/>
+  </g>
+  <path fill="currentColor" d="M39 27C39 12 61 12 61 27Q50 22 39 27M34 39Q50 33 66 39C65 23 35 23 34 39M48 41C26 37 25 83 48 94M52 41C74 37 75 83 52 94"/>
+ </symbol>
+ <symbol id="wing" viewBox="0 0 32 32"><path d="M16 27C14 16 8 18 4 12L2 4C14 7 16 14 16 27ZM16 27C18 16 24 18 28 12L30 4C18 7 16 14 16 27Z"/></symbol>
+ <symbol id="bolt" viewBox="0 0 32 32"><path d="M16 2L4 19H15L12 30L28 12H18L22 2Z"/></symbol>
+ <symbol id="dash" viewBox="0 0 32 32"><path d="M3 7L12 16L3 25M14 7L23 16L14 25M13 3H24M20 29H30"/></symbol>
+ <symbol id="climb" viewBox="0 0 32 32"><path d="M26 3V29M6 18L15 8L22 16M15 9V26M5 24L10 19"/></symbol>
+ <symbol id="alert" viewBox="0 0 32 32"><path d="M16 3L30 28H2L16 3ZM16 12V18M16 23V23.2"/></symbol>
+</defs></svg>
+<main id="front" hidden>
+ <div id="brand">
+  <div class="overline"><span class="led"></span>南華夜市　<span>◆</span>　夜間場</div>
+  <div class="titleWrap">
+   <h1><span>蟑螂</span><em>逃脫</em></h1>
+   <span class="seal">無<br>雙</span>
+  </div>
+  <div class="subtitle"><svg><use href="#bug"/></svg><span>COCKROACH ESCAPES</span><i></i></div>
+  <div class="tag">一隻小強，嚇翻整條街。</div>
+ </div>
+ <div id="summary" hidden>
+  <span id="roundLabel" class="overline"></span>
+  <h2 id="roundTitle"></h2>
+  <div id="results"></div>
+ </div>
+ <div class="menu">
+  <button id="go" class="primary"><svg><use href="#bug"/></svg><span id="goText">開始遊戲</span><small>ENTER　▶</small></button>
+  <div class="options"><button id="explain">操作說明</button><i></i><button id="prefs">設定</button><i id="againDivider" hidden></i><button id="again" hidden>重新開始</button></div>
+ </div>
+ <div id="record">最高分　<span></span></div>
+</main>
+<section id="hud" hidden aria-label="遊戲狀態">
+ <div class="vitals">
+  <div id="portrait"><svg><use href="#bug"/></svg></div>
+  <div><div class="hudRow"><span>生命</span><strong id="health">100</strong><span class="muted" id="heat"></span></div>
+   <div class="gauge" id="hp"><i></i></div>
+   <div class="gauge" id="stamina"><i></i></div>
+  </div>
+ </div>
+ <div id="scoreBox">
+  <span class="lbl">嚇暈</span> <strong id="count">0</strong> <span>人</span>
+  <div class="scoreline"><span id="clock">00:00</span>　<b id="points">000000</b></div>
+ </div>
+ <div id="combo" hidden><div><strong id="comboNum"></strong><span>COMBO</span></div><b id="rank"></b><div class="gauge" id="chain"><i></i></div></div>
+ <div id="caption"></div><div id="flash"></div>
+ <div id="danger" hidden><svg><use href="#alert"/></svg><span></span></div>
+ <div id="bonus"></div><div id="hints"></div><div id="point" hidden><kbd>E</kbd><span></span></div><div id="alerts"></div><div id="heroText" hidden><span>恐 慌 無 雙</span>牠飛起來了！</div><div id="splats"></div>
+ <div id="tray">
+  <div id="skills"></div>
+  <div id="ultimate"><div class="hudRow"><kbd>Q</kbd><b id="ultName">恐慌</b><em id="energy"></em></div><div class="gauge" id="power"><i></i></div></div>
+ </div>
+ <div id="shortcuts">P 暫停　M 靜音</div>
+</section>
+<section id="dialog" hidden role="dialog" aria-modal="true" aria-label="選單">
+ <div class="panel">
+  <button id="back" aria-label="關閉">×</button>
+  <div id="help">
+   <h3>操作說明</h3>
+   <p>在人群中製造恐慌，趁他們逃竄時衝向下一攤。連續嚇暈可提高得分倍率，生命歸零就結算。</p>
+   <div class="guide">
+    <div><kbd>W A S D</kbd><span>移動</span></div>
+    <div><kbd>滑鼠 / R</kbd><span>滑鼠轉向，R 快速回頭，← → 轉身</span></div>
+    <div><kbd>SHIFT</kbd><span>衝刺，消耗體力</span></div>
+    <div><kbd>空白鍵</kbd><span>展翅驚嚇人群</span></div>
+    <div><kbd>左鍵 / J</kbd><span>按住三連擊 · 突進、橫掃、震飛</span></div>
+    <div><kbd>右鍵 / K</kbd><span>配合方向鍵瞬間加速閃避</span></div>
+    <div><kbd>E</kbd><span>爬上身 ＋20 恐慌・攤車 ＋8 生命</span></div>
+    <div><kbd>Q</kbd><span>恐慌滿格時發動「牠飛起來了！」</span></div>
+    <div><kbd>P / Esc</kbd><span>暫停或繼續</span></div>
+    <div><kbd>M</kbd><span>靜音</span></div>
+   </div>
+   <p class="tip">看見「現在閃！」就按右鍵。爬到路人胸口會嚇暈對方。在攤車上停穩才能補血，同一攤要等 20 秒。</p>
+  </div>
+  <div id="settings" hidden>
+   <h3>遊戲設定</h3>
+   <label>畫面品質 <select id="quality"><option value="2">精細</option><option value="1">標準</option><option value="0">流暢</option></select></label>
+   <label>總音量 <input id="volume" type="range" min="0" max="1" step=".05"></label>
+   <label>配樂 <input id="music" type="range" min="0" max="1" step=".05"></label>
+   <label>滑鼠靈敏度 <input id="sensitivity" type="range" min=".3" max="2" step=".05"></label>
+   <label>減少晃動及閃光 <input id="calm" type="checkbox"></label>
+   <label title="只在提供本機臺灣中文語音的瀏覽器播放">本機臺灣中文語音 <input id="speech" type="checkbox"></label>
+   <label>靜音 <input id="muted" type="checkbox"></label>
+   <p class="tip" id="settingNote"></p>
+  </div>
+ </div>
+</section>
+<div id="fps" hidden></div>
+<script src="./play.js?v=d0c4abe6eb9d" onerror="document.querySelector('.loadText').textContent='遊戲檔載入失敗，請確認檔案完整後重新整理。'"></script>
+</body>
+</html>
